@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text } from "react-native";
 import type { Note } from "@/types/note";
 import { formatDate } from "@/utils/formatDate";
 import { colors } from "@/constants/colors";
+import TagList from "@/components/TagList";
 
 type NoteCardProps = {
   note: Note;
@@ -22,6 +23,7 @@ export default function NoteCard({ note, onPress }: NoteCardProps) {
       <Text style={styles.excerpt} numberOfLines={2}>
         {note.content || "(note vide)"}
       </Text>
+      <TagList tags={note.tags} />
       <Text style={styles.date}>{formatDate(note.updatedAt)}</Text>
     </Pressable>
   );
