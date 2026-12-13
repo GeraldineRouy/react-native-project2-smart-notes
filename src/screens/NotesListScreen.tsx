@@ -1,13 +1,17 @@
+import { useState } from "react";
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { useNotes } from "@/context/NotesContext";
 import NoteCard from "@/components/NoteCard";
 import PrimaryButton from "@/components/PrimaryButton";
+import SearchBar from "@/components/SearchBar";
+import { filterNotes } from "@/utils/filterNotes";
 import { colors } from "@/constants/colors";
 
 export default function NotesListScreen() {
   const { notes, isLoaded } = useNotes();
+  const [searchText, setSearchText] = useState("");
 
   if (!isLoaded) {
     return (
@@ -17,13 +21,19 @@ export default function NotesListScreen() {
     );
   }
 
-  // Most recently edited notes first.
-  const sortedNotes = [...notes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  // Search first, then show the most recently edited notes first.
+  const visibleNotes = filterNotes(notes, searchText).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
+  const emptyMessage =
+    notes.length === 0
+      ? "Aucune note pour l'instant. Créez la première !"
+      : `Aucune note ne correspond à « ${searchText.trim()} ».`;
 
   return (
     <SafeAreaView style={styles.container} edges={["bottom"]}>
+      <SearchBar value={searchText} onChangeText={setSearchText} />
       <FlatList
-        data={sortedNotes}
+        data={visibleNotes}
         keyExtractor={(note) => note.id}
         renderItem={({ item }) => (
           <NoteCard
@@ -31,7 +41,8 @@ export default function NotesListScreen() {
             onPress={() => router.push({ pathname: "/notes/[id]", params: { id: item.id } })}
           />
         )}
-        ListEmptyComponent={<Text style={styles.empty}>Aucune note pour l'instant. Créez la première !</Text>}
+        ListEmptyComponent={<Text style={styles.empty}>{emptyMessage}</Text>}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.listContent}
       />
       <View style={styles.footer}>
